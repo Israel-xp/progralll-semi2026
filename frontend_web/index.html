@@ -1,0 +1,512 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Farmacias San Benito</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+
+<body class="bg-slate-50 min-h-screen font-sans flex flex-col">
+
+
+    <div class="bg-[#00b4d8] h-10 flex justify-end items-center px-8 text-white space-x-3">
+        <a href="#"
+            class="bg-white text-[#00b4d8] rounded-full w-6 h-6 flex items-center justify-center text-xs hover:bg-gray-100 transition"><i
+                class="fa-brands fa-twitter"></i></a>
+        <a href="#"
+            class="bg-white text-[#00b4d8] rounded-full w-6 h-6 flex items-center justify-center text-xs hover:bg-gray-100 transition"><i
+                class="fa-brands fa-facebook-f"></i></a>
+    </div>
+
+
+    <div class="bg-white py-5 px-8 flex flex-col md:flex-row justify-between items-center shadow-sm">
+        <div class="flex items-center space-x-3 mb-4 md:mb-0">
+            <i class="fa-solid fa-heart-pulse text-5xl text-blue-800"></i>
+            <div class="leading-tight">
+                <h1 class="text-3xl font-light text-[#00b4d8]">Farmacias</h1>
+                <h1 class="text-3xl font-bold text-blue-900">San Benito</h1>
+            </div>
+        </div>
+    </div>
+
+
+    <nav class="bg-[#38bdf8] text-white text-sm font-semibold tracking-wide shadow-md sticky top-0 z-40">
+        <div class="max-w-7xl mx-auto flex flex-wrap px-4">
+            <button onclick="cambiarVista('inicio')"
+                class="px-5 py-3 hover:bg-[#0284c7] transition border-b-4 border-transparent hover:border-white focus:outline-none">HOME</button>
+            <button onclick="cambiarVista('catalogo')"
+                class="px-5 py-3 hover:bg-[#0284c7] transition border-b-4 border-transparent hover:border-white focus:outline-none">PRODUCTOS
+                (CATÁLOGO)</button>
+
+            <button onclick="abrirModalLogin()"
+                class="px-5 py-3 ml-auto bg-blue-900 hover:bg-blue-800 transition flex items-center focus:outline-none">
+                <i class="fa-solid fa-lock mr-2 text-blue-300"></i> ÁREA CAJERO (POS)
+            </button>
+        </div>
+    </nav>
+
+
+    <div id="modalLogin"
+        class="hidden fixed inset-0 bg-slate-900/70 z-50 flex items-center justify-center backdrop-blur-sm transition-opacity">
+        <div class="bg-white p-8 rounded-2xl shadow-2xl w-96">
+            <h3 class="text-2xl font-bold text-slate-800 mb-2 flex items-center"><i
+                    class="fa-solid fa-user-shield text-[#00b4d8] mr-3"></i> Acceso Privado</h3>
+            <p class="text-sm text-slate-500 mb-6">Ingrese su clave de administrador.</p>
+            <input type="password" id="passAdmin" placeholder="Contraseña..."
+                class="w-full border border-slate-300 rounded-lg px-4 py-3 mb-4 focus:ring-2 focus:ring-[#00b4d8] focus:outline-none">
+            <div class="flex space-x-3">
+                <button onclick="cerrarModalLogin()"
+                    class="w-1/2 bg-slate-200 hover:bg-slate-300 text-slate-700 font-bold py-2 rounded-lg transition">Cancelar</button>
+                <button onclick="verificarLogin()"
+                    class="w-1/2 bg-[#00b4d8] hover:bg-[#0284c7] text-white font-bold py-2 rounded-lg transition">Entrar</button>
+            </div>
+            <p id="errorLogin" class="text-red-500 text-sm font-bold mt-3 hidden text-center">❌ Contraseña incorrecta
+            </p>
+        </div>
+    </div>
+
+
+    <section id="vista-inicio" class="flex-grow">
+        <div class="bg-cover bg-center py-20"
+            style="background-image: url('https://images.unsplash.com/photo-1587854692152-cbe660dbde88?q=80&w=2069&auto=format&fit=crop');">
+            <div class="w-full h-full bg-blue-900/60 py-16 flex items-center">
+                <div class="max-w-4xl mx-auto px-8 text-center md:text-left text-white">
+                    <h2 class="text-5xl font-bold mb-4 drop-shadow-lg">Salud y bienestar al alcance de tu mano</h2>
+                    <button onclick="cambiarVista('catalogo')"
+                        class="bg-[#00b4d8] text-white font-bold text-lg px-8 py-3 rounded-full shadow-lg hover:bg-[#0284c7] transition hover:scale-105 border-2 border-white mt-4">
+                        Ver Catálogo Médico
+                    </button>
+                </div>
+            </div>
+        </div>
+
+
+        <div class="max-w-4xl mx-auto my-10 p-6 bg-white rounded-2xl shadow-xl border border-indigo-100">
+            <div class="flex items-center space-x-4 mb-4">
+                <div class="bg-gradient-to-tr from-indigo-600 to-blue-500 text-white p-3 rounded-xl shadow">
+                    <i class="fa-solid fa-robot text-2xl"></i>
+                </div>
+                <div>
+                    <h3 class="text-xl font-bold text-slate-800">Asistente Farmacéutico Virtual (IA)</h3>
+                    <p class="text-sm text-slate-500">Describe tus síntomas y nuestra inteligencia artificial te
+                        recomendará el tratamiento adecuado.</p>
+                </div>
+            </div>
+
+            <div class="space-y-4">
+                <div>
+                    <label class="block text-xs font-bold text-slate-600 mb-1">¿Qué síntomas presenta el
+                        paciente?</label>
+                    <input type="text" id="inputSintoma" placeholder="Ej. Dolor de cabeza intenso, fiebre y tos..."
+                        class="w-full border border-slate-300 rounded-lg px-4 py-3 focus:ring-2 focus:ring-indigo-500 focus:outline-none">
+                </div>
+
+                <button onclick="consultarIA()"
+                    class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-3 rounded-lg shadow transition flex items-center justify-center space-x-2">
+                    <i class="fa-solid fa-wand-magic-sparkles"></i>
+                    <span>Consultar al Asistente IA</span>
+                </button>
+
+                <div id="resultadoIA"
+                    class="hidden mt-4 p-5 bg-indigo-50 border border-indigo-200 rounded-xl text-indigo-900 text-sm">
+                    <p class="font-bold mb-1 flex items-center"><i
+                            class="fa-solid fa-notes-medical mr-2 text-indigo-600"></i> Recomendación Médica:</p>
+                    <p id="textoRespuestaIA" class="leading-relaxed"></p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+
+    <section id="vista-catalogo" class="hidden flex-grow max-w-7xl mx-auto w-full p-4 md:p-8">
+        <div class="flex justify-between items-end border-b pb-4 mb-6">
+            <h2 class="text-3xl font-bold text-blue-900">Catálogo de Productos</h2>
+            <button onclick="cargarCatalogo()"
+                class="text-[#00b4d8] hover:text-blue-800 transition text-sm font-bold bg-blue-50 px-4 py-2 rounded-lg border border-blue-100">
+                <i class="fa-solid fa-arrows-rotate mr-1"></i> Sincronizar BD
+            </button>
+        </div>
+
+        <div class="flex flex-col md:flex-row gap-8">
+            <aside
+                class="w-full md:w-1/4 bg-white p-5 rounded-2xl shadow-sm border border-slate-200 h-fit sticky top-20">
+                <h3 class="font-bold text-slate-800 mb-4 flex items-center border-b pb-2"><i
+                        class="fa-solid fa-filter text-[#00b4d8] mr-2"></i> Filtros</h3>
+                <input type="text" id="filtroTexto" onkeyup="aplicarFiltrosCatalogo()" placeholder="Buscar..."
+                    class="w-full border border-slate-300 rounded-lg py-2 px-3 mb-4 text-sm bg-slate-50 focus:ring-2 focus:ring-[#00b4d8]">
+                <div id="contenedorCategorias" class="space-y-3 text-sm text-slate-600"></div>
+            </aside>
+
+            <div class="w-full md:w-3/4">
+                <div id="cargandoCatalogo" class="text-center py-16 text-slate-500"><i
+                        class="fa-solid fa-spinner fa-spin text-5xl text-[#00b4d8] mb-4"></i></div>
+                <div id="grid-catalogo" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 hidden"></div>
+            </div>
+        </div>
+    </section>
+
+
+    <section id="vista-pos" class="hidden flex-grow bg-slate-100 w-full">
+        <div class="bg-teal-700 text-white px-8 py-2 flex justify-between items-center shadow-md">
+            <span class="font-bold"><i class="fa-solid fa-user-tie mr-2"></i> Panel de Administración</span>
+            <span class="text-sm bg-teal-800 px-3 py-1 rounded-full text-teal-200">Usuario: Oscar Durán</span>
+        </div>
+
+        <div class="max-w-6xl mx-auto p-6 mt-4 bg-white rounded-xl shadow-md border border-slate-200">
+
+            <div class="flex space-x-6 border-b border-slate-200 mb-6">
+                <button id="btnTabCaja" onclick="switchTabAdmin('caja')"
+                    class="text-teal-700 font-bold border-b-4 border-teal-700 pb-2 px-2 transition flex items-center">
+                    <i class="fa-solid fa-cash-register mr-2"></i> Punto de Venta
+                </button>
+                <button id="btnTabInventario" onclick="switchTabAdmin('inventario')"
+                    class="text-slate-400 hover:text-teal-600 font-bold border-b-4 border-transparent pb-2 px-2 transition flex items-center">
+                    <i class="fa-solid fa-boxes-stacked mr-2"></i> Ingresar Producto Nuevo
+                </button>
+            </div>
+
+
+            <div id="tab-caja" class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                <div>
+                    <h2 class="font-bold text-slate-800 mb-3"><i class="fa-solid fa-barcode text-teal-600 mr-2"></i>
+                        Escáner de Venta</h2>
+                    <div class="flex space-x-2 mb-4">
+                        <input type="text" id="codigoBarras" placeholder="Ej: 850001"
+                            class="flex-1 border border-slate-300 rounded-lg px-4 py-2">
+                        <button onclick="buscarProductoPOS()"
+                            class="bg-teal-600 hover:bg-teal-700 text-white font-bold px-4 rounded-lg">Buscar</button>
+                    </div>
+
+                    <div id="cardProducto" class="hidden bg-slate-50 border border-slate-200 p-4 rounded-lg mb-4">
+                        <h3 id="lblNombre" class="text-lg font-bold text-slate-800">---</h3>
+                        <p id="lblDetalles" class="text-xs text-slate-500 font-mono">---</p>
+                        <span id="lblPrecio" class="text-2xl font-extrabold text-teal-700 block mt-2">$0.00</span>
+                        <div id="alertaReceta"
+                            class="hidden mt-2 p-2 bg-amber-50 text-amber-800 text-xs font-bold rounded border border-amber-300">
+                            ⚠️ Requiere receta</div>
+                    </div>
+
+                    <div id="seccionVenta" class="hidden space-y-4">
+                        <div class="grid grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-xs font-bold text-slate-600 mb-1">Cantidad:</label>
+                                <input type="number" id="txtCantidad" value="1"
+                                    class="w-full border rounded-lg px-3 py-2">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-600 mb-1">N° Colegiado:</label>
+                                <input type="text" id="txtColegiado" class="w-full border rounded-lg px-3 py-2">
+                            </div>
+                        </div>
+                        <button onclick="procesarVentaPOS()"
+                            class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-3 rounded-lg">COBRAR
+                            (FEFO)</button>
+                    </div>
+                </div>
+
+                <div class="bg-slate-50 border border-slate-200 rounded-lg p-5">
+                    <h2 class="font-bold text-slate-800 mb-3 border-b pb-2"><i
+                            class="fa-solid fa-receipt text-teal-600 mr-2"></i> Ticket</h2>
+                    <div id="ticketContenido" class="font-mono text-sm text-slate-600 text-center py-10">Esperando
+                        venta...</div>
+                    <div id="notificacion" class="hidden mt-4 p-3 rounded text-sm text-center font-bold"></div>
+                </div>
+            </div>
+
+
+            <div id="tab-inventario" class="hidden">
+                <div class="bg-blue-50 border border-blue-200 p-4 rounded-lg mb-6">
+                    <h3 class="font-bold text-blue-900 mb-1"><i class="fa-solid fa-circle-info mr-2"></i> Registro Local
+                    </h3>
+                    <p class="text-sm text-blue-800">Los productos registrados aquí se guardarán directamente en la base
+                        de datos MySQL.</p>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div class="space-y-4 border-r border-slate-200 pr-6">
+                        <h4 class="font-bold text-slate-700 border-b pb-2">1. Datos del Medicamento</h4>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-600 mb-1">Código de Barras *</label>
+                            <input type="text" id="inv_codigo" placeholder="Ej: 950001"
+                                class="w-full border border-slate-300 rounded px-3 py-2">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-600 mb-1">Nombre Completo *</label>
+                            <input type="text" id="inv_nombre" placeholder="Ej: Paracetamol 500mg"
+                                class="w-full border border-slate-300 rounded px-3 py-2">
+                        </div>
+                        <div class="grid grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-xs font-bold text-slate-600 mb-1">Precio de Venta ($) *</label>
+                                <input type="number" id="inv_precio" step="0.01" placeholder="0.00"
+                                    class="w-full border border-slate-300 rounded px-3 py-2">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-600 mb-1">¿Requiere Receta? *</label>
+                                <select id="inv_receta"
+                                    class="w-full border border-slate-300 rounded px-3 py-2 bg-white">
+                                    <option value="1">No (Venta Libre)</option>
+                                    <option value="0">Sí (Controlado)</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="grid grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-xs font-bold text-slate-600 mb-1">Categoría</label>
+                                <input type="text" id="inv_categoria" placeholder="Ej: Analgésicos"
+                                    class="w-full border border-slate-300 rounded px-3 py-2">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-600 mb-1">Laboratorio</label>
+                                <input type="text" id="inv_laboratorio" placeholder="Ej: Bayer"
+                                    class="w-full border border-slate-300 rounded px-3 py-2">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="space-y-4 pl-2">
+                        <h4 class="font-bold text-slate-700 border-b pb-2">2. Inventario y Lote Inicial</h4>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-600 mb-1">Código de Lote *</label>
+                            <input type="text" id="inv_lote" placeholder="Ej: L-PARA-01"
+                                class="w-full border border-slate-300 rounded px-3 py-2 uppercase">
+                        </div>
+                        <div class="grid grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-xs font-bold text-slate-600 mb-1">Cantidad Inicial *</label>
+                                <input type="number" id="inv_cantidad" value="10"
+                                    class="w-full border border-slate-300 rounded px-3 py-2">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-600 mb-1">Fecha de Vencimiento
+                                    *</label>
+                                <input type="date" id="inv_vencimiento"
+                                    class="w-full border border-slate-300 rounded px-3 py-2">
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-600 mb-1">URL de la Imagen
+                                (Opcional)</label>
+                            <input type="text" id="inv_imagen" placeholder="https://..."
+                                class="w-full border border-slate-300 rounded px-3 py-2">
+                        </div>
+                        <div class="pt-4">
+                            <button onclick="guardarProductoLocal()"
+                                class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 rounded-lg shadow transition">
+                                <i class="fa-solid fa-cloud-arrow-up mr-2"></i> Guardar en Base de Datos
+                            </button>
+                            <p id="msjGuardar" class="text-center text-sm font-bold mt-3 hidden"></p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </section>
+
+
+    <script>
+        const API_URL = "http://127.0.0.1:8000/api";
+        let bd_medicamentos_crudos = [];
+        let productoPOSActual = null;
+
+
+        function cambiarVista(vistaId) {
+            document.getElementById('vista-inicio').classList.add('hidden');
+            document.getElementById('vista-catalogo').classList.add('hidden');
+            document.getElementById('vista-pos').classList.add('hidden');
+            document.getElementById(`vista-${vistaId}`).classList.remove('hidden');
+            if (vistaId === 'catalogo') cargarCatalogo();
+        }
+
+        function abrirModalLogin() { document.getElementById('modalLogin').classList.remove('hidden'); }
+        function cerrarModalLogin() { document.getElementById('modalLogin').classList.add('hidden'); }
+        function verificarLogin() {
+            if (document.getElementById('passAdmin').value === "admin123") {
+                cerrarModalLogin(); cambiarVista('pos');
+            } else { document.getElementById('errorLogin').classList.remove('hidden'); }
+        }
+
+
+        function switchTabAdmin(tabName) {
+            const btnCaja = document.getElementById('btnTabCaja');
+            const btnInv = document.getElementById('btnTabInventario');
+            const divCaja = document.getElementById('tab-caja');
+            const divInv = document.getElementById('tab-inventario');
+
+            if (tabName === 'caja') {
+                btnCaja.className = "text-teal-700 font-bold border-b-4 border-teal-700 pb-2 px-2 transition flex items-center";
+                btnInv.className = "text-slate-400 hover:text-teal-600 font-bold border-b-4 border-transparent pb-2 px-2 transition flex items-center";
+                divCaja.classList.remove('hidden');
+                divInv.classList.add('hidden');
+            } else {
+                btnInv.className = "text-teal-700 font-bold border-b-4 border-teal-700 pb-2 px-2 transition flex items-center";
+                btnCaja.className = "text-slate-400 hover:text-teal-600 font-bold border-b-4 border-transparent pb-2 px-2 transition flex items-center";
+                divInv.classList.remove('hidden');
+                divCaja.classList.add('hidden');
+            }
+        }
+
+        // CATÁLOGO
+        async function cargarCatalogo() {
+            document.getElementById('grid-catalogo').classList.add('hidden');
+            document.getElementById('cargandoCatalogo').classList.remove('hidden');
+            try {
+                const res = await fetch(`${API_URL}/catalogo`);
+                bd_medicamentos_crudos = await res.json();
+                generarMenuCategoriasDinámico();
+                aplicarFiltrosCatalogo();
+                document.getElementById('cargandoCatalogo').classList.add('hidden');
+            } catch (error) { console.error("Error cargando catálogo"); }
+        }
+
+        function generarMenuCategoriasDinámico() {
+            const categoriasUnicas = [...new Set(bd_medicamentos_crudos.map(m => m.categoria))].sort();
+            let html = `<label class="flex items-center space-x-3 cursor-pointer group"><input type="radio" name="catFiltro" value="TODAS" checked onchange="aplicarFiltrosCatalogo()" class="w-4 h-4"><span class="font-bold">Todas</span></label>`;
+            categoriasUnicas.forEach(cat => {
+                if (cat) html += `<label class="flex items-center space-x-3 cursor-pointer group mt-2"><input type="radio" name="catFiltro" value="${cat}" onchange="aplicarFiltrosCatalogo()" class="w-4 h-4"><span>${cat}</span></label>`;
+            });
+            document.getElementById('contenedorCategorias').innerHTML = html;
+        }
+
+        function aplicarFiltrosCatalogo() {
+            const busqueda = document.getElementById('filtroTexto').value.toLowerCase();
+            const cat = document.querySelector('input[name="catFiltro"]:checked').value;
+            let filtrados = bd_medicamentos_crudos.filter(m => m.nombre.toLowerCase().includes(busqueda));
+            if (cat !== "TODAS") filtrados = filtrados.filter(m => m.categoria === cat);
+
+            const grid = document.getElementById('grid-catalogo');
+            grid.innerHTML = '';
+            grid.classList.remove('hidden');
+            filtrados.forEach(med => {
+                const stockUI = med.stock > 0 ? `<span class="text-green-600 font-bold text-xs">Stock: ${med.stock}</span>` : `<span class="text-red-600 font-bold text-xs">Agotado</span>`;
+                grid.innerHTML += `
+                    <div class="bg-white rounded-xl shadow border p-4">
+                        <img src="${med.imagen_url}" class="w-full h-40 object-cover rounded mb-3" onerror="this.src='https://placehold.co/300'">
+                        <span class="text-[10px] text-[#00b4d8] font-bold uppercase">${med.categoria}</span>
+                        <h3 class="font-bold text-slate-800 leading-tight">${med.nombre}</h3>
+                        <div class="mt-4 flex justify-between items-center"><span class="text-xl font-black text-blue-600">$${med.precio.toFixed(2)}</span>${stockUI}</div>
+                    </div>`;
+            });
+        }
+
+
+        async function consultarIA() {
+            const sintoma = document.getElementById('inputSintoma').value.trim();
+            const resultadoDiv = document.getElementById('resultadoIA');
+            const textoRespuesta = document.getElementById('textoRespuestaIA');
+
+            if (!sintoma) {
+                alert("Por favor, describe los síntomas del paciente.");
+                return;
+            }
+
+            textoRespuesta.innerText = "Analizando síntomas y consultando base médica...";
+            resultadoDiv.classList.remove('hidden');
+
+            try {
+                const response = await fetch(`${API_URL}/ia/consultar`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ sintoma: sintoma })
+                });
+
+                const data = await response.json();
+                if (response.ok) {
+                    textoRespuesta.innerText = data.respuesta;
+                } else {
+                    textoRespuesta.innerText = "Error: " + (data.detail || "No se pudo procesar la consulta.");
+                }
+            } catch (error) {
+                textoRespuesta.innerText = "Error de conexión con el servidor de Inteligencia Artificial.";
+            }
+        }
+
+
+        async function guardarProductoLocal() {
+            const msj = document.getElementById('msjGuardar');
+            msj.classList.remove('hidden', 'text-green-600', 'text-red-600');
+
+            const datos = {
+                codigo_barras: document.getElementById('inv_codigo').value.trim(),
+                nombre: document.getElementById('inv_nombre').value.trim(),
+                precio: parseFloat(document.getElementById('inv_precio').value),
+                requiere_receta: parseInt(document.getElementById('inv_receta').value),
+                categoria: document.getElementById('inv_categoria').value.trim(),
+                laboratorio: document.getElementById('inv_laboratorio').value.trim(),
+                imagen_url: document.getElementById('inv_imagen').value.trim() || `https://placehold.co/300x200/ffffff/00b4d8?text=${document.getElementById('inv_nombre').value.trim().split(' ')[0]}`,
+                lote: document.getElementById('inv_lote').value.trim(),
+                cantidad: parseInt(document.getElementById('inv_cantidad').value),
+                fecha_vencimiento: document.getElementById('inv_vencimiento').value
+            };
+
+            if (!datos.codigo_barras || !datos.nombre || isNaN(datos.precio) || !datos.lote || !datos.fecha_vencimiento) {
+                msj.textContent = "❌ Por favor llena todos los campos obligatorios (*).";
+                msj.classList.add('text-red-600', 'block');
+                return;
+            }
+
+            msj.textContent = "⏳ Guardando en base de datos...";
+            msj.classList.add('text-blue-600', 'block');
+
+            try {
+                const res = await fetch(`${API_URL}/medicamentos/crear`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(datos)
+                });
+
+                const data = await res.json();
+                if (!res.ok) throw new Error(data.detail || "Error guardando el producto");
+
+                msj.textContent = "✅ ¡Producto guardado exitosamente en MySQL!";
+                msj.classList.replace('text-blue-600', 'text-green-600');
+                document.querySelectorAll('#tab-inventario input').forEach(input => input.value = '');
+
+            } catch (err) {
+                msj.textContent = `❌ Error: ${err.message}`;
+                msj.classList.replace('text-blue-600', 'text-red-600');
+            }
+        }
+
+        // POS ACTUAL
+        async function buscarProductoPOS() {
+            const codigo = document.getElementById('codigoBarras').value.trim();
+            if (!codigo) return;
+            try {
+                const res = await fetch(`${API_URL}/medicamentos/buscar/${codigo}`);
+                if (!res.ok) throw new Error("No encontrado");
+                productoPOSActual = await res.json();
+
+                document.getElementById('cardProducto').classList.remove('hidden');
+                document.getElementById('lblNombre').textContent = productoPOSActual.nombre;
+                document.getElementById('lblPrecio').textContent = `$${productoPOSActual.precio.toFixed(2)}`;
+                document.getElementById('seccionVenta').classList.remove('hidden');
+
+                const reqReceta = productoPOSActual.requiere_receta === 0;
+                document.getElementById('alertaReceta').classList.toggle('hidden', !reqReceta);
+                document.getElementById('txtColegiado').disabled = !reqReceta;
+            } catch (err) { alert(err.message); }
+        }
+
+        async function procesarVentaPOS() {
+            if (!productoPOSActual) return;
+            const cant = parseInt(document.getElementById('txtCantidad').value);
+            const col = document.getElementById('txtColegiado').value;
+            try {
+                const res = await fetch(`${API_URL}/ventas/procesar`, {
+                    method: 'POST', headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ id_medicamento: productoPOSActual.id, cantidad: cant, num_colegiado_medico: col })
+                });
+                const data = await res.json();
+                if (!res.ok) throw new Error(data.detail);
+                document.getElementById('ticketContenido').innerHTML = `<p>Venta de ${data.producto} exitosa.</p><p>Total: $${data.total_pagado}</p>`;
+            } catch (err) { alert(err.message); }
+        }
+    </script>
+</body>
+
+</html>
