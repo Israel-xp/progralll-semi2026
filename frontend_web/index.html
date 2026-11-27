@@ -11,7 +11,7 @@
 
 <body class="bg-slate-50 min-h-screen font-sans flex flex-col">
 
-
+    <!-- CABECERA PÚBLICA -->
     <div class="bg-[#00b4d8] h-10 flex justify-end items-center px-8 text-white space-x-3">
         <a href="#"
             class="bg-white text-[#00b4d8] rounded-full w-6 h-6 flex items-center justify-center text-xs hover:bg-gray-100 transition"><i
@@ -20,7 +20,6 @@
             class="bg-white text-[#00b4d8] rounded-full w-6 h-6 flex items-center justify-center text-xs hover:bg-gray-100 transition"><i
                 class="fa-brands fa-facebook-f"></i></a>
     </div>
-
 
     <div class="bg-white py-5 px-8 flex flex-col md:flex-row justify-between items-center shadow-sm">
         <div class="flex items-center space-x-3 mb-4 md:mb-0">
@@ -32,43 +31,106 @@
         </div>
     </div>
 
-
+    <!-- MENÚ PRINCIPAL + SESIÓN DE CLIENTE -->
     <nav class="bg-[#38bdf8] text-white text-sm font-semibold tracking-wide shadow-md sticky top-0 z-40">
-        <div class="max-w-7xl mx-auto flex flex-wrap px-4">
-            <button onclick="cambiarVista('inicio')"
-                class="px-5 py-3 hover:bg-[#0284c7] transition border-b-4 border-transparent hover:border-white focus:outline-none">HOME</button>
-            <button onclick="cambiarVista('catalogo')"
-                class="px-5 py-3 hover:bg-[#0284c7] transition border-b-4 border-transparent hover:border-white focus:outline-none">PRODUCTOS
-                (CATÁLOGO)</button>
+        <div class="max-w-7xl mx-auto flex flex-wrap justify-between items-center px-4">
+            <div class="flex flex-wrap">
+                <button onclick="cambiarVista('inicio')"
+                    class="px-5 py-3 hover:bg-[#0284c7] transition border-b-4 border-transparent hover:border-white focus:outline-none">HOME</button>
+                <button onclick="cambiarVista('catalogo')"
+                    class="px-5 py-3 hover:bg-[#0284c7] transition border-b-4 border-transparent hover:border-white focus:outline-none">PRODUCTOS
+                    (CATÁLOGO)</button>
+            </div>
 
-            <button onclick="abrirModalLogin()"
-                class="px-5 py-3 ml-auto bg-blue-900 hover:bg-blue-800 transition flex items-center focus:outline-none">
-                <i class="fa-solid fa-lock mr-2 text-blue-300"></i> ÁREA CAJERO (POS)
-            </button>
+            <!-- CONTROLES DE USUARIO / CLIENTE -->
+            <div id="zonaUsuarioPublico" class="py-2 flex items-center space-x-3">
+                <button onclick="abrirModalCliente()"
+                    class="bg-white text-[#0284c7] hover:bg-sky-50 font-bold text-xs px-4 py-2 rounded-full shadow transition">
+                    <i class="fa-solid fa-user mr-1"></i> Iniciar Sesión
+                </button>
+            </div>
         </div>
     </nav>
 
+    <!-- MODAL DE LOGIN Y REGISTRO DE CLIENTES -->
+    <div id="modalCliente"
+        class="hidden fixed inset-0 bg-slate-900/70 z-50 flex items-center justify-center backdrop-blur-sm transition-opacity p-4">
+        <div class="bg-white p-7 rounded-2xl shadow-2xl w-full max-w-md relative border border-slate-200">
+            <button onclick="cerrarModalCliente()"
+                class="absolute top-4 right-4 text-slate-400 hover:text-slate-700 text-lg font-bold focus:outline-none">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
 
-    <div id="modalLogin"
-        class="hidden fixed inset-0 bg-slate-900/70 z-50 flex items-center justify-center backdrop-blur-sm transition-opacity">
-        <div class="bg-white p-8 rounded-2xl shadow-2xl w-96">
-            <h3 class="text-2xl font-bold text-slate-800 mb-2 flex items-center"><i
-                    class="fa-solid fa-user-shield text-[#00b4d8] mr-3"></i> Acceso Privado</h3>
-            <p class="text-sm text-slate-500 mb-6">Ingrese su clave de administrador.</p>
-            <input type="password" id="passAdmin" placeholder="Contraseña..."
-                class="w-full border border-slate-300 rounded-lg px-4 py-3 mb-4 focus:ring-2 focus:ring-[#00b4d8] focus:outline-none">
-            <div class="flex space-x-3">
-                <button onclick="cerrarModalLogin()"
-                    class="w-1/2 bg-slate-200 hover:bg-slate-300 text-slate-700 font-bold py-2 rounded-lg transition">Cancelar</button>
-                <button onclick="verificarLogin()"
-                    class="w-1/2 bg-[#00b4d8] hover:bg-[#0284c7] text-white font-bold py-2 rounded-lg transition">Entrar</button>
+            <div class="flex items-center space-x-3 mb-5">
+                <div class="bg-sky-100 text-[#00b4d8] p-2.5 rounded-xl">
+                    <i class="fa-solid fa-user-check text-xl"></i>
+                </div>
+                <div>
+                    <h3 class="text-xl font-bold text-slate-800">Portal de Clientes</h3>
+                    <p class="text-xs text-slate-500">Accede para realizar tus pedidos en línea</p>
+                </div>
             </div>
-            <p id="errorLogin" class="text-red-500 text-sm font-bold mt-3 hidden text-center">❌ Contraseña incorrecta
-            </p>
+
+            <!-- PESTAÑAS INGRESAR / CREAR CUENTA -->
+            <div class="flex border-b border-slate-200 mb-5 text-sm">
+                <button id="tabBtnLoginCli" onclick="cambiarModoCliente('login')"
+                    class="w-1/2 pb-2.5 font-bold text-[#0284c7] border-b-2 border-[#0284c7] transition">
+                    Iniciar Sesión
+                </button>
+                <button id="tabBtnRegCli" onclick="cambiarModoCliente('registro')"
+                    class="w-1/2 pb-2.5 font-bold text-slate-400 hover:text-slate-600 transition">
+                    Crear Cuenta
+                </button>
+            </div>
+
+            <!-- FORMULARIO LOGIN CLIENTE -->
+            <div id="formLoginCliente" class="space-y-4">
+                <div>
+                    <label class="block text-xs font-bold text-slate-600 mb-1">Correo electrónico</label>
+                    <input type="email" id="cliLoginCorreo" placeholder="ejemplo@correo.com"
+                        class="w-full border border-slate-300 rounded-lg px-4 py-2.5 text-sm focus:ring-2 focus:ring-[#00b4d8] focus:outline-none">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-600 mb-1">Contraseña</label>
+                    <input type="password" id="cliLoginPass" placeholder="••••••••"
+                        onkeydown="if(event.key==='Enter') iniciarSesionCliente()"
+                        class="w-full border border-slate-300 rounded-lg px-4 py-2.5 text-sm focus:ring-2 focus:ring-[#00b4d8] focus:outline-none">
+                </div>
+                <button onclick="iniciarSesionCliente()"
+                    class="w-full bg-[#00b4d8] hover:bg-[#0284c7] text-white font-bold py-2.5 rounded-lg shadow transition">
+                    Entrar a mi Cuenta
+                </button>
+            </div>
+
+            <!-- FORMULARIO REGISTRO CLIENTE -->
+            <div id="formRegistroCliente" class="space-y-3 hidden">
+                <div>
+                    <label class="block text-xs font-bold text-slate-600 mb-1">Nombre completo</label>
+                    <input type="text" id="cliRegNombre" placeholder="Ej. María Pérez"
+                        class="w-full border border-slate-300 rounded-lg px-4 py-2.5 text-sm focus:ring-2 focus:ring-teal-500 focus:outline-none">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-600 mb-1">Correo electrónico</label>
+                    <input type="email" id="cliRegCorreo" placeholder="ejemplo@correo.com"
+                        class="w-full border border-slate-300 rounded-lg px-4 py-2.5 text-sm focus:ring-2 focus:ring-teal-500 focus:outline-none">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-600 mb-1">Contraseña</label>
+                    <input type="password" id="cliRegPass" placeholder="Crea una contraseña segura"
+                        onkeydown="if(event.key==='Enter') registrarCliente()"
+                        class="w-full border border-slate-300 rounded-lg px-4 py-2.5 text-sm focus:ring-2 focus:ring-teal-500 focus:outline-none">
+                </div>
+                <button onclick="registrarCliente()"
+                    class="w-full bg-teal-600 hover:bg-teal-700 text-white font-bold py-2.5 rounded-lg shadow transition mt-2">
+                    Registrarme
+                </button>
+            </div>
+
+            <p id="msjModalCliente" class="text-xs font-bold text-center mt-4 hidden p-2 rounded-lg"></p>
         </div>
     </div>
 
-
+    <!-- 1. VISTA DE INICIO (IA) -->
     <section id="vista-inicio" class="flex-grow">
         <div class="bg-cover bg-center py-20"
             style="background-image: url('https://images.unsplash.com/photo-1587854692152-cbe660dbde88?q=80&w=2069&auto=format&fit=crop');">
@@ -82,7 +144,6 @@
                 </div>
             </div>
         </div>
-
 
         <div class="max-w-4xl mx-auto my-10 p-6 bg-white rounded-2xl shadow-xl border border-indigo-100">
             <div class="flex items-center space-x-4 mb-4">
@@ -120,13 +181,13 @@
         </div>
     </section>
 
-
+    <!-- 2. VISTA CATÁLOGO (CARRITO CLIENTES) -->
     <section id="vista-catalogo" class="hidden flex-grow max-w-7xl mx-auto w-full p-4 md:p-8">
         <div class="flex justify-between items-end border-b pb-4 mb-6">
             <h2 class="text-3xl font-bold text-blue-900">Catálogo de Productos</h2>
             <button onclick="cargarCatalogo()"
                 class="text-[#00b4d8] hover:text-blue-800 transition text-sm font-bold bg-blue-50 px-4 py-2 rounded-lg border border-blue-100">
-                <i class="fa-solid fa-arrows-rotate mr-1"></i> Sincronizar BD
+                <i class="fa-solid fa-arrows-rotate mr-1"></i> Actualizar BD
             </button>
         </div>
 
@@ -135,9 +196,29 @@
                 class="w-full md:w-1/4 bg-white p-5 rounded-2xl shadow-sm border border-slate-200 h-fit sticky top-20">
                 <h3 class="font-bold text-slate-800 mb-4 flex items-center border-b pb-2"><i
                         class="fa-solid fa-filter text-[#00b4d8] mr-2"></i> Filtros</h3>
-                <input type="text" id="filtroTexto" onkeyup="aplicarFiltrosCatalogo()" placeholder="Buscar..."
+                <input type="text" id="filtroTexto" onkeyup="aplicarFiltrosCatalogo()"
+                    placeholder="Buscar medicamento..."
                     class="w-full border border-slate-300 rounded-lg py-2 px-3 mb-4 text-sm bg-slate-50 focus:ring-2 focus:ring-[#00b4d8]">
                 <div id="contenedorCategorias" class="space-y-3 text-sm text-slate-600"></div>
+
+                <div class="mt-8 border-t border-slate-200 pt-6">
+                    <h3 class="font-bold text-slate-800 mb-4 flex items-center"><i
+                            class="fa-solid fa-cart-shopping text-[#00b4d8] mr-2"></i> Mi Carrito</h3>
+                    <ul id="listaCarritoPublico"
+                        class="text-sm space-y-2 mb-4 bg-slate-50 p-3 rounded-lg border border-slate-200 min-h-[60px] max-h-60 overflow-y-auto">
+                        <li class="text-slate-400 italic text-center py-2">Tu carrito está vacío.</li>
+                    </ul>
+                    <div
+                        class="flex justify-between items-center font-black text-lg mb-4 bg-blue-50 p-3 rounded-lg text-blue-900">
+                        <span>Total:</span>
+                        <span id="lblTotalCarritoPublico">$0.00</span>
+                    </div>
+                    <button onclick="comprarCarritoPublico()"
+                        class="w-full bg-[#00b4d8] hover:bg-[#0284c7] text-white font-bold py-3 rounded-lg shadow transition transform hover:scale-[1.02]">
+                        <i class="fa-solid fa-credit-card mr-2"></i> Procesar Compra
+                    </button>
+                    <div id="msjCompraPublica" class="mt-3 text-sm font-bold text-center"></div>
+                </div>
             </aside>
 
             <div class="w-full md:w-3/4">
@@ -148,209 +229,165 @@
         </div>
     </section>
 
-
-    <section id="vista-pos" class="hidden flex-grow bg-slate-100 w-full">
-        <div class="bg-teal-700 text-white px-8 py-2 flex justify-between items-center shadow-md">
-            <span class="font-bold"><i class="fa-solid fa-user-tie mr-2"></i> Panel de Administración</span>
-            <span class="text-sm bg-teal-800 px-3 py-1 rounded-full text-teal-200">Usuario: Oscar Durán</span>
+    <!-- PIE DE PÁGINA PÚBLICO -->
+    <footer class="bg-slate-800 text-slate-400 py-8 text-center text-xs mt-auto border-t border-slate-700">
+        <div class="max-w-7xl mx-auto px-4">
+            <p>&copy; 2026 Farmacias San Benito. Todos los derechos reservados. | Desarrollado para la salud de El
+                Salvador.</p>
         </div>
-
-        <div class="max-w-6xl mx-auto p-6 mt-4 bg-white rounded-xl shadow-md border border-slate-200">
-
-            <div class="flex space-x-6 border-b border-slate-200 mb-6">
-                <button id="btnTabCaja" onclick="switchTabAdmin('caja')"
-                    class="text-teal-700 font-bold border-b-4 border-teal-700 pb-2 px-2 transition flex items-center">
-                    <i class="fa-solid fa-cash-register mr-2"></i> Punto de Venta
-                </button>
-                <button id="btnTabInventario" onclick="switchTabAdmin('inventario')"
-                    class="text-slate-400 hover:text-teal-600 font-bold border-b-4 border-transparent pb-2 px-2 transition flex items-center">
-                    <i class="fa-solid fa-boxes-stacked mr-2"></i> Ingresar Producto Nuevo
-                </button>
-            </div>
-
-
-            <div id="tab-caja" class="grid grid-cols-1 md:grid-cols-2 gap-8">
-                <div>
-                    <h2 class="font-bold text-slate-800 mb-3"><i class="fa-solid fa-barcode text-teal-600 mr-2"></i>
-                        Escáner de Venta</h2>
-                    <div class="flex space-x-2 mb-4">
-                        <input type="text" id="codigoBarras" placeholder="Ej: 850001"
-                            class="flex-1 border border-slate-300 rounded-lg px-4 py-2">
-                        <button onclick="buscarProductoPOS()"
-                            class="bg-teal-600 hover:bg-teal-700 text-white font-bold px-4 rounded-lg">Buscar</button>
-                    </div>
-
-                    <div id="cardProducto" class="hidden bg-slate-50 border border-slate-200 p-4 rounded-lg mb-4">
-                        <h3 id="lblNombre" class="text-lg font-bold text-slate-800">---</h3>
-                        <p id="lblDetalles" class="text-xs text-slate-500 font-mono">---</p>
-                        <span id="lblPrecio" class="text-2xl font-extrabold text-teal-700 block mt-2">$0.00</span>
-                        <div id="alertaReceta"
-                            class="hidden mt-2 p-2 bg-amber-50 text-amber-800 text-xs font-bold rounded border border-amber-300">
-                            ⚠️ Requiere receta</div>
-                    </div>
-
-                    <div id="seccionVenta" class="hidden space-y-4">
-                        <div class="grid grid-cols-2 gap-4">
-                            <div>
-                                <label class="block text-xs font-bold text-slate-600 mb-1">Cantidad:</label>
-                                <input type="number" id="txtCantidad" value="1"
-                                    class="w-full border rounded-lg px-3 py-2">
-                            </div>
-                            <div>
-                                <label class="block text-xs font-bold text-slate-600 mb-1">N° Colegiado:</label>
-                                <input type="text" id="txtColegiado" class="w-full border rounded-lg px-3 py-2">
-                            </div>
-                        </div>
-                        <button onclick="procesarVentaPOS()"
-                            class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-3 rounded-lg">COBRAR
-                            (FEFO)</button>
-                    </div>
-                </div>
-
-                <div class="bg-slate-50 border border-slate-200 rounded-lg p-5">
-                    <h2 class="font-bold text-slate-800 mb-3 border-b pb-2"><i
-                            class="fa-solid fa-receipt text-teal-600 mr-2"></i> Ticket</h2>
-                    <div id="ticketContenido" class="font-mono text-sm text-slate-600 text-center py-10">Esperando
-                        venta...</div>
-                    <div id="notificacion" class="hidden mt-4 p-3 rounded text-sm text-center font-bold"></div>
-                </div>
-            </div>
-
-
-            <div id="tab-inventario" class="hidden">
-                <div class="bg-blue-50 border border-blue-200 p-4 rounded-lg mb-6">
-                    <h3 class="font-bold text-blue-900 mb-1"><i class="fa-solid fa-circle-info mr-2"></i> Registro Local
-                    </h3>
-                    <p class="text-sm text-blue-800">Los productos registrados aquí se guardarán directamente en la base
-                        de datos MySQL.</p>
-                </div>
-
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-                    <div class="space-y-4 border-r border-slate-200 pr-6">
-                        <h4 class="font-bold text-slate-700 border-b pb-2">1. Datos del Medicamento</h4>
-                        <div>
-                            <label class="block text-xs font-bold text-slate-600 mb-1">Código de Barras *</label>
-                            <input type="text" id="inv_codigo" placeholder="Ej: 950001"
-                                class="w-full border border-slate-300 rounded px-3 py-2">
-                        </div>
-                        <div>
-                            <label class="block text-xs font-bold text-slate-600 mb-1">Nombre Completo *</label>
-                            <input type="text" id="inv_nombre" placeholder="Ej: Paracetamol 500mg"
-                                class="w-full border border-slate-300 rounded px-3 py-2">
-                        </div>
-                        <div class="grid grid-cols-2 gap-4">
-                            <div>
-                                <label class="block text-xs font-bold text-slate-600 mb-1">Precio de Venta ($) *</label>
-                                <input type="number" id="inv_precio" step="0.01" placeholder="0.00"
-                                    class="w-full border border-slate-300 rounded px-3 py-2">
-                            </div>
-                            <div>
-                                <label class="block text-xs font-bold text-slate-600 mb-1">¿Requiere Receta? *</label>
-                                <select id="inv_receta"
-                                    class="w-full border border-slate-300 rounded px-3 py-2 bg-white">
-                                    <option value="1">No (Venta Libre)</option>
-                                    <option value="0">Sí (Controlado)</option>
-                                </select>
-                            </div>
-                        </div>
-                        <div class="grid grid-cols-2 gap-4">
-                            <div>
-                                <label class="block text-xs font-bold text-slate-600 mb-1">Categoría</label>
-                                <input type="text" id="inv_categoria" placeholder="Ej: Analgésicos"
-                                    class="w-full border border-slate-300 rounded px-3 py-2">
-                            </div>
-                            <div>
-                                <label class="block text-xs font-bold text-slate-600 mb-1">Laboratorio</label>
-                                <input type="text" id="inv_laboratorio" placeholder="Ej: Bayer"
-                                    class="w-full border border-slate-300 rounded px-3 py-2">
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="space-y-4 pl-2">
-                        <h4 class="font-bold text-slate-700 border-b pb-2">2. Inventario y Lote Inicial</h4>
-                        <div>
-                            <label class="block text-xs font-bold text-slate-600 mb-1">Código de Lote *</label>
-                            <input type="text" id="inv_lote" placeholder="Ej: L-PARA-01"
-                                class="w-full border border-slate-300 rounded px-3 py-2 uppercase">
-                        </div>
-                        <div class="grid grid-cols-2 gap-4">
-                            <div>
-                                <label class="block text-xs font-bold text-slate-600 mb-1">Cantidad Inicial *</label>
-                                <input type="number" id="inv_cantidad" value="10"
-                                    class="w-full border border-slate-300 rounded px-3 py-2">
-                            </div>
-                            <div>
-                                <label class="block text-xs font-bold text-slate-600 mb-1">Fecha de Vencimiento
-                                    *</label>
-                                <input type="date" id="inv_vencimiento"
-                                    class="w-full border border-slate-300 rounded px-3 py-2">
-                            </div>
-                        </div>
-                        <div>
-                            <label class="block text-xs font-bold text-slate-600 mb-1">URL de la Imagen
-                                (Opcional)</label>
-                            <input type="text" id="inv_imagen" placeholder="https://..."
-                                class="w-full border border-slate-300 rounded px-3 py-2">
-                        </div>
-                        <div class="pt-4">
-                            <button onclick="guardarProductoLocal()"
-                                class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 rounded-lg shadow transition">
-                                <i class="fa-solid fa-cloud-arrow-up mr-2"></i> Guardar en Base de Datos
-                            </button>
-                            <p id="msjGuardar" class="text-center text-sm font-bold mt-3 hidden"></p>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-        </div>
-    </section>
-
+    </footer>
 
     <script>
         const API_URL = "http://127.0.0.1:8000/api";
         let bd_medicamentos_crudos = [];
-        let productoPOSActual = null;
+        let carritoPublico = [];
 
+        // ==========================
+        // GESTIÓN DE SESIÓN DE CLIENTES
+        // ==========================
+        function abrirModalCliente(mensajeInformativo = "") {
+            const modal = document.getElementById("modalCliente");
+            const msj = document.getElementById("msjModalCliente");
+            modal.classList.remove("hidden");
 
+            if (mensajeInformativo) {
+                msj.textContent = mensajeInformativo;
+                msj.className = "text-xs font-bold text-center mt-4 p-2 rounded-lg bg-sky-50 text-[#0284c7] block";
+            } else {
+                msj.classList.add("hidden");
+            }
+        }
+
+        function cerrarModalCliente() {
+            document.getElementById("modalCliente").classList.add("hidden");
+            document.getElementById("msjModalCliente").classList.add("hidden");
+        }
+
+        function cambiarModoCliente(modo) {
+            const esLogin = modo === "login";
+            document.getElementById("formLoginCliente").classList.toggle("hidden", !esLogin);
+            document.getElementById("formRegistroCliente").classList.toggle("hidden", esLogin);
+            document.getElementById("msjModalCliente").classList.add("hidden");
+
+            document.getElementById("tabBtnLoginCli").className = esLogin
+                ? "w-1/2 pb-2.5 font-bold text-[#0284c7] border-b-2 border-[#0284c7] transition"
+                : "w-1/2 pb-2.5 font-bold text-slate-400 hover:text-slate-600 transition";
+
+            document.getElementById("tabBtnRegCli").className = !esLogin
+                ? "w-1/2 pb-2.5 font-bold text-teal-600 border-b-2 border-teal-600 transition"
+                : "w-1/2 pb-2.5 font-bold text-slate-400 hover:text-slate-600 transition";
+        }
+
+        async function registrarCliente() {
+            const nombre = document.getElementById("cliRegNombre").value.trim();
+            const correo = document.getElementById("cliRegCorreo").value.trim();
+            const password = document.getElementById("cliRegPass").value.trim();
+            const msj = document.getElementById("msjModalCliente");
+
+            try {
+                const res = await fetch(`${API_URL}/clientes/registro`, {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ nombre, correo, password })
+                });
+                const data = await res.json();
+
+                if (!res.ok) {
+                    msj.textContent = "❌ " + (data.detail || "No se pudo crear la cuenta.");
+                    msj.className = "text-xs font-bold text-center mt-4 p-2 rounded-lg bg-red-50 text-red-600 block";
+                    return;
+                }
+
+                cambiarModoCliente("login");
+                document.getElementById("cliLoginCorreo").value = correo;
+                document.getElementById("cliRegNombre").value = "";
+                document.getElementById("cliRegCorreo").value = "";
+                document.getElementById("cliRegPass").value = "";
+
+                msj.textContent = "✅ " + data.mensaje;
+                msj.className = "text-xs font-bold text-center mt-4 p-2 rounded-lg bg-emerald-50 text-emerald-700 block";
+            } catch (error) {
+                msj.textContent = "❌ Error de conexión con el servidor.";
+                msj.className = "text-xs font-bold text-center mt-4 p-2 rounded-lg bg-red-50 text-red-600 block";
+            }
+        }
+
+        async function iniciarSesionCliente() {
+            const correo = document.getElementById("cliLoginCorreo").value.trim();
+            const password = document.getElementById("cliLoginPass").value.trim();
+            const msj = document.getElementById("msjModalCliente");
+
+            try {
+                const res = await fetch(`${API_URL}/clientes/login`, {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ correo, password })
+                });
+                const data = await res.json();
+
+                if (!res.ok) {
+                    msj.textContent = "❌ " + (data.detail || "Credenciales incorrectas.");
+                    msj.className = "text-xs font-bold text-center mt-4 p-2 rounded-lg bg-red-50 text-red-600 block";
+                    return;
+                }
+
+                localStorage.setItem("cliente_token", data.token);
+                localStorage.setItem("cliente_nombre", data.nombre);
+                document.getElementById("cliLoginPass").value = "";
+
+                actualizarBarraCliente();
+                cerrarModalCliente();
+            } catch (error) {
+                msj.textContent = "❌ Error de conexión con el servidor.";
+                msj.className = "text-xs font-bold text-center mt-4 p-2 rounded-lg bg-red-50 text-red-600 block";
+            }
+        }
+
+        function cerrarSesionCliente() {
+            localStorage.removeItem("cliente_token");
+            localStorage.removeItem("cliente_nombre");
+            actualizarBarraCliente();
+        }
+
+        function actualizarBarraCliente() {
+            const nombre = localStorage.getItem("cliente_nombre");
+            const zona = document.getElementById("zonaUsuarioPublico");
+
+            if (nombre) {
+                zona.innerHTML = `
+                    <span class="bg-[#0284c7] text-white text-xs font-bold px-3.5 py-1.5 rounded-full flex items-center shadow-inner">
+                        <i class="fa-solid fa-circle-user mr-1.5"></i> Hola, ${nombre}
+                    </span>
+                    <button onclick="cerrarSesionCliente()"
+                        class="bg-red-500 hover:bg-red-600 text-white text-xs font-bold px-3 py-1.5 rounded-full shadow transition">
+                        <i class="fa-solid fa-right-from-bracket mr-1"></i> Salir
+                    </button>
+                `;
+            } else {
+                zona.innerHTML = `
+                    <button onclick="abrirModalCliente()"
+                        class="bg-white text-[#0284c7] hover:bg-sky-50 font-bold text-xs px-4 py-2 rounded-full shadow transition">
+                        <i class="fa-solid fa-user mr-1"></i> Iniciar Sesión
+                    </button>
+                `;
+            }
+        }
+
+        document.addEventListener("DOMContentLoaded", actualizarBarraCliente);
+
+        // ==========================
+        // NAVEGACIÓN DE VISTAS
+        // ==========================
         function cambiarVista(vistaId) {
             document.getElementById('vista-inicio').classList.add('hidden');
             document.getElementById('vista-catalogo').classList.add('hidden');
-            document.getElementById('vista-pos').classList.add('hidden');
             document.getElementById(`vista-${vistaId}`).classList.remove('hidden');
             if (vistaId === 'catalogo') cargarCatalogo();
         }
 
-        function abrirModalLogin() { document.getElementById('modalLogin').classList.remove('hidden'); }
-        function cerrarModalLogin() { document.getElementById('modalLogin').classList.add('hidden'); }
-        function verificarLogin() {
-            if (document.getElementById('passAdmin').value === "admin123") {
-                cerrarModalLogin(); cambiarVista('pos');
-            } else { document.getElementById('errorLogin').classList.remove('hidden'); }
-        }
-
-
-        function switchTabAdmin(tabName) {
-            const btnCaja = document.getElementById('btnTabCaja');
-            const btnInv = document.getElementById('btnTabInventario');
-            const divCaja = document.getElementById('tab-caja');
-            const divInv = document.getElementById('tab-inventario');
-
-            if (tabName === 'caja') {
-                btnCaja.className = "text-teal-700 font-bold border-b-4 border-teal-700 pb-2 px-2 transition flex items-center";
-                btnInv.className = "text-slate-400 hover:text-teal-600 font-bold border-b-4 border-transparent pb-2 px-2 transition flex items-center";
-                divCaja.classList.remove('hidden');
-                divInv.classList.add('hidden');
-            } else {
-                btnInv.className = "text-teal-700 font-bold border-b-4 border-teal-700 pb-2 px-2 transition flex items-center";
-                btnCaja.className = "text-slate-400 hover:text-teal-600 font-bold border-b-4 border-transparent pb-2 px-2 transition flex items-center";
-                divInv.classList.remove('hidden');
-                divCaja.classList.add('hidden');
-            }
-        }
-
-        // CATÁLOGO
+        // ==========================
+        // LÓGICA DEL CATÁLOGO Y CARRITO PÚBLICO
+        // ==========================
         async function cargarCatalogo() {
             document.getElementById('grid-catalogo').classList.add('hidden');
             document.getElementById('cargandoCatalogo').classList.remove('hidden');
@@ -365,9 +402,9 @@
 
         function generarMenuCategoriasDinámico() {
             const categoriasUnicas = [...new Set(bd_medicamentos_crudos.map(m => m.categoria))].sort();
-            let html = `<label class="flex items-center space-x-3 cursor-pointer group"><input type="radio" name="catFiltro" value="TODAS" checked onchange="aplicarFiltrosCatalogo()" class="w-4 h-4"><span class="font-bold">Todas</span></label>`;
+            let html = `<label class="flex items-center space-x-3 cursor-pointer group"><input type="radio" name="catFiltro" value="TODAS" checked onchange="aplicarFiltrosCatalogo()" class="w-4 h-4"><span class="font-bold text-slate-800">Todas</span></label>`;
             categoriasUnicas.forEach(cat => {
-                if (cat) html += `<label class="flex items-center space-x-3 cursor-pointer group mt-2"><input type="radio" name="catFiltro" value="${cat}" onchange="aplicarFiltrosCatalogo()" class="w-4 h-4"><span>${cat}</span></label>`;
+                if (cat) html += `<label class="flex items-center space-x-3 cursor-pointer group mt-2"><input type="radio" name="catFiltro" value="${cat}" onchange="aplicarFiltrosCatalogo()" class="w-4 h-4"><span class="text-slate-700">${cat}</span></label>`;
             });
             document.getElementById('contenedorCategorias').innerHTML = html;
         }
@@ -381,19 +418,166 @@
             const grid = document.getElementById('grid-catalogo');
             grid.innerHTML = '';
             grid.classList.remove('hidden');
+
             filtrados.forEach(med => {
-                const stockUI = med.stock > 0 ? `<span class="text-green-600 font-bold text-xs">Stock: ${med.stock}</span>` : `<span class="text-red-600 font-bold text-xs">Agotado</span>`;
+                const stockDisponible = med.stock > 0;
+                const stockUI = stockDisponible ? `<span class="text-green-600 font-bold text-xs">Stock: ${med.stock}</span>` : `<span class="text-red-600 font-bold text-xs">Agotado</span>`;
+                const reqReceta = (med.requiere_receta === 0 || med.requiere_receta === false);
+                const recetaUI = reqReceta ? `<p class="text-[10px] text-amber-600 font-bold mt-1">⚠️ Requiere receta</p>` : `<p class="text-[10px] text-slate-400 mt-1">Venta Libre</p>`;
+
+                const btnCarrito = stockDisponible ? `
+                    <div class="mt-4 flex space-x-2">
+                        <input type="number" id="cant_pub_${med.id}" value="1" min="1" max="${med.stock}" class="w-16 border border-slate-300 rounded px-2 text-center text-sm focus:outline-none focus:ring-1 focus:ring-[#00b4d8]">
+                        <button onclick="agregarAlCarritoPublico(${med.id})" class="flex-1 bg-[#00b4d8] hover:bg-[#0284c7] text-white font-bold py-1.5 rounded shadow text-sm transition"><i class="fa-solid fa-cart-plus mr-1"></i> Agregar</button>
+                    </div>
+                ` : `<div class="mt-4 text-center text-sm font-bold text-red-500 py-1.5 border border-red-200 bg-red-50 rounded">Sin existencias</div>`;
+
                 grid.innerHTML += `
-                    <div class="bg-white rounded-xl shadow border p-4">
-                        <img src="${med.imagen_url}" class="w-full h-40 object-cover rounded mb-3" onerror="this.src='https://placehold.co/300'">
-                        <span class="text-[10px] text-[#00b4d8] font-bold uppercase">${med.categoria}</span>
-                        <h3 class="font-bold text-slate-800 leading-tight">${med.nombre}</h3>
-                        <div class="mt-4 flex justify-between items-center"><span class="text-xl font-black text-blue-600">$${med.precio.toFixed(2)}</span>${stockUI}</div>
+                    <div class="bg-white rounded-xl shadow border border-slate-200 p-4 flex flex-col justify-between hover:shadow-lg transition">
+                        <div>
+                            <img src="${med.imagen_url}" class="w-full h-40 object-cover rounded mb-3" onerror="this.src='https://placehold.co/300'">
+                            <div class="flex justify-between items-start">
+                                <span class="text-[10px] text-[#00b4d8] font-bold uppercase border border-[#00b4d8] px-2 py-0.5 rounded">${med.categoria}</span>
+                                ${recetaUI}
+                            </div>
+                            <h3 class="font-bold text-slate-800 leading-tight mt-2">${med.nombre}</h3>
+                        </div>
+                        <div class="mt-3">
+                            <div class="flex justify-between items-center"><span class="text-2xl font-black text-blue-700">$${med.precio.toFixed(2)}</span>${stockUI}</div>
+                            ${btnCarrito}
+                        </div>
                     </div>`;
             });
         }
 
+        function agregarAlCarritoPublico(id_med) {
+            const med = bd_medicamentos_crudos.find(m => m.id === id_med);
+            if (!med) return;
 
+            const input = document.getElementById(`cant_pub_${id_med}`);
+            const cant = parseInt(input.value);
+
+            if (isNaN(cant) || cant <= 0) return alert("Ingrese una cantidad válida.");
+            if (cant > med.stock) return alert(`Solo hay ${med.stock} unidades disponibles en stock.`);
+
+            const existente = carritoPublico.find(item => item.id_medicamento === id_med);
+
+            if (existente) {
+                if (existente.cantidad + cant > med.stock) return alert(`No puedes llevar más del stock disponible (${med.stock}).`);
+                existente.cantidad += cant;
+                existente.subtotal = existente.cantidad * med.precio;
+            } else {
+                carritoPublico.push({
+                    id_medicamento: med.id,
+                    nombre: med.nombre,
+                    precio: med.precio,
+                    cantidad: cant,
+                    requiere_receta: med.requiere_receta,
+                    subtotal: cant * med.precio
+                });
+            }
+
+            actualizarUICarritoPublico();
+            input.value = 1;
+        }
+
+        function actualizarUICarritoPublico() {
+            const lista = document.getElementById('listaCarritoPublico');
+            let html = '';
+            let total = 0;
+
+            if (carritoPublico.length === 0) {
+                lista.innerHTML = '<li class="text-slate-400 italic text-center py-2">Tu carrito está vacío.</li>';
+                document.getElementById('lblTotalCarritoPublico').innerText = "$0.00";
+                return;
+            }
+
+            carritoPublico.forEach((item, index) => {
+                total += item.subtotal;
+                html += `
+                    <li class="flex flex-col border-b border-slate-200 pb-2 mb-2">
+                        <div class="flex justify-between items-start">
+                            <span class="font-semibold text-slate-700 text-xs w-2/3 leading-tight">${item.cantidad}x ${item.nombre}</span>
+                            <span class="font-bold text-[#00b4d8] text-sm">$${item.subtotal.toFixed(2)}</span>
+                        </div>
+                        <div class="text-right mt-1">
+                            <button onclick="eliminarDelCarritoPublico(${index})" class="text-red-500 hover:text-red-700 text-[10px] font-bold"><i class="fa-solid fa-trash mr-1"></i>Quitar</button>
+                        </div>
+                    </li>`;
+            });
+
+            lista.innerHTML = html;
+            document.getElementById('lblTotalCarritoPublico').innerText = `$${total.toFixed(2)}`;
+        }
+
+        function eliminarDelCarritoPublico(index) {
+            carritoPublico.splice(index, 1);
+            actualizarUICarritoPublico();
+        }
+
+        async function comprarCarritoPublico() {
+            if (carritoPublico.length === 0) return alert("El carrito está vacío. Selecciona un medicamento del catálogo.");
+
+            const clienteToken = localStorage.getItem("cliente_token");
+            const clienteNombre = localStorage.getItem("cliente_nombre");
+
+            if (!clienteToken) {
+                abrirModalCliente("Inicia sesión o crea una cuenta para completar tu compra.");
+                return;
+            }
+
+            const msj = document.getElementById('msjCompraPublica');
+            const requiereReceta = carritoPublico.some(item => item.requiere_receta === 0 || item.requiere_receta === false);
+            let numCol = "";
+
+            if (requiereReceta) {
+                numCol = prompt("⚠️ Uno o más de los medicamentos en tu carrito requieren receta médica para ser despachados.\n\nPor favor, ingresa el N° de Colegiado de tu médico para validar la compra:");
+                if (!numCol || numCol.trim() === "") {
+                    alert("Compra cancelada. Es obligatorio ingresar el N° de Colegiado para medicamentos controlados.");
+                    return;
+                }
+            }
+
+            msj.innerHTML = '<span class="text-blue-600"><i class="fa-solid fa-spinner fa-spin mr-2"></i>Procesando orden...</span>';
+
+            let exito = 0;
+            for (const item of carritoPublico) {
+                try {
+                    const res = await fetch(`${API_URL}/ventas/procesar`, {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'Authorization': `Bearer ${clienteToken}`
+                        },
+                        body: JSON.stringify({
+                            id_medicamento: item.id_medicamento,
+                            cantidad: item.cantidad,
+                            num_colegiado_medico: numCol
+                        })
+                    });
+                    if (!res.ok) throw new Error("Error de stock");
+                    exito++;
+                } catch (err) {
+                    console.error("Fallo compra del producto ID:", item.id_medicamento);
+                }
+            }
+
+            if (exito === carritoPublico.length) {
+                msj.innerHTML = `<span class="text-emerald-600">✅ ¡Gracias por tu compra, ${clienteNombre}!</span>`;
+                carritoPublico = [];
+                actualizarUICarritoPublico();
+                setTimeout(() => { msj.innerHTML = ''; cargarCatalogo(); }, 3500);
+            } else if (exito > 0) {
+                msj.innerHTML = '<span class="text-amber-600">⚠️ Compra parcial. Algunos productos fallaron por falta de stock.</span>';
+                setTimeout(() => { msj.innerHTML = ''; cargarCatalogo(); }, 4000);
+            } else {
+                msj.innerHTML = '<span class="text-red-600">❌ Ocurrió un error. Verifica que haya stock disponible en la farmacia.</span>';
+            }
+        }
+
+        // ==========================
+        // LÓGICA DE INTELIGENCIA ARTIFICIAL
+        // ==========================
         async function consultarIA() {
             const sintoma = document.getElementById('inputSintoma').value.trim();
             const resultadoDiv = document.getElementById('resultadoIA');
@@ -404,7 +588,7 @@
                 return;
             }
 
-            textoRespuesta.innerText = "Analizando síntomas y consultando base médica...";
+            textoRespuesta.innerHTML = '<i class="fa-solid fa-spinner fa-spin mr-2"></i> Analizando síntomas...';
             resultadoDiv.classList.remove('hidden');
 
             try {
@@ -423,88 +607,6 @@
             } catch (error) {
                 textoRespuesta.innerText = "Error de conexión con el servidor de Inteligencia Artificial.";
             }
-        }
-
-
-        async function guardarProductoLocal() {
-            const msj = document.getElementById('msjGuardar');
-            msj.classList.remove('hidden', 'text-green-600', 'text-red-600');
-
-            const datos = {
-                codigo_barras: document.getElementById('inv_codigo').value.trim(),
-                nombre: document.getElementById('inv_nombre').value.trim(),
-                precio: parseFloat(document.getElementById('inv_precio').value),
-                requiere_receta: parseInt(document.getElementById('inv_receta').value),
-                categoria: document.getElementById('inv_categoria').value.trim(),
-                laboratorio: document.getElementById('inv_laboratorio').value.trim(),
-                imagen_url: document.getElementById('inv_imagen').value.trim() || `https://placehold.co/300x200/ffffff/00b4d8?text=${document.getElementById('inv_nombre').value.trim().split(' ')[0]}`,
-                lote: document.getElementById('inv_lote').value.trim(),
-                cantidad: parseInt(document.getElementById('inv_cantidad').value),
-                fecha_vencimiento: document.getElementById('inv_vencimiento').value
-            };
-
-            if (!datos.codigo_barras || !datos.nombre || isNaN(datos.precio) || !datos.lote || !datos.fecha_vencimiento) {
-                msj.textContent = "❌ Por favor llena todos los campos obligatorios (*).";
-                msj.classList.add('text-red-600', 'block');
-                return;
-            }
-
-            msj.textContent = "⏳ Guardando en base de datos...";
-            msj.classList.add('text-blue-600', 'block');
-
-            try {
-                const res = await fetch(`${API_URL}/medicamentos/crear`, {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify(datos)
-                });
-
-                const data = await res.json();
-                if (!res.ok) throw new Error(data.detail || "Error guardando el producto");
-
-                msj.textContent = "✅ ¡Producto guardado exitosamente en MySQL!";
-                msj.classList.replace('text-blue-600', 'text-green-600');
-                document.querySelectorAll('#tab-inventario input').forEach(input => input.value = '');
-
-            } catch (err) {
-                msj.textContent = `❌ Error: ${err.message}`;
-                msj.classList.replace('text-blue-600', 'text-red-600');
-            }
-        }
-
-        // POS ACTUAL
-        async function buscarProductoPOS() {
-            const codigo = document.getElementById('codigoBarras').value.trim();
-            if (!codigo) return;
-            try {
-                const res = await fetch(`${API_URL}/medicamentos/buscar/${codigo}`);
-                if (!res.ok) throw new Error("No encontrado");
-                productoPOSActual = await res.json();
-
-                document.getElementById('cardProducto').classList.remove('hidden');
-                document.getElementById('lblNombre').textContent = productoPOSActual.nombre;
-                document.getElementById('lblPrecio').textContent = `$${productoPOSActual.precio.toFixed(2)}`;
-                document.getElementById('seccionVenta').classList.remove('hidden');
-
-                const reqReceta = productoPOSActual.requiere_receta === 0;
-                document.getElementById('alertaReceta').classList.toggle('hidden', !reqReceta);
-                document.getElementById('txtColegiado').disabled = !reqReceta;
-            } catch (err) { alert(err.message); }
-        }
-
-        async function procesarVentaPOS() {
-            if (!productoPOSActual) return;
-            const cant = parseInt(document.getElementById('txtCantidad').value);
-            const col = document.getElementById('txtColegiado').value;
-            try {
-                const res = await fetch(`${API_URL}/ventas/procesar`, {
-                    method: 'POST', headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ id_medicamento: productoPOSActual.id, cantidad: cant, num_colegiado_medico: col })
-                });
-                const data = await res.json();
-                if (!res.ok) throw new Error(data.detail);
-                document.getElementById('ticketContenido').innerHTML = `<p>Venta de ${data.producto} exitosa.</p><p>Total: $${data.total_pagado}</p>`;
-            } catch (err) { alert(err.message); }
         }
     </script>
 </body>

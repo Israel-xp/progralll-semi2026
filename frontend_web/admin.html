@@ -1,0 +1,517 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Panel Administrativo - Farmacias San Benito</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+
+<body class="bg-slate-50 min-h-screen font-sans flex flex-col justify-between">
+
+    <!-- PANTALLA DE LOGIN JWT -->
+    <div id="pantallaLogin"
+        class="fixed inset-0 bg-slate-900/80 backdrop-blur-sm flex items-center justify-center z-50">
+        <div class="bg-white p-8 rounded-2xl shadow-2xl w-96 text-center border border-slate-200">
+            <i class="fa-solid fa-user-shield text-5xl text-teal-600 mb-4"></i>
+            <h3 class="text-2xl font-bold mb-1 text-slate-800">Acceso Administrativo</h3>
+            <p class="text-xs text-slate-500 mb-6">Área exclusiva para personal autorizado</p>
+            <input type="text" id="usuario" placeholder="Usuario"
+                class="w-full border border-slate-300 rounded-lg px-4 py-3 mb-4 focus:ring-2 focus:ring-teal-500 focus:outline-none">
+            <input type="password" id="password" placeholder="Contraseña"
+                class="w-full border border-slate-300 rounded-lg px-4 py-3 mb-6 focus:ring-2 focus:ring-teal-500 focus:outline-none">
+            <button onclick="iniciarSesion()"
+                class="w-full bg-teal-600 hover:bg-teal-700 text-white font-bold py-3 rounded-lg transition shadow">Ingresar
+                al Sistema</button>
+            <p id="errorLogin" class="text-red-500 text-sm font-bold mt-4 hidden">❌ Credenciales incorrectas</p>
+        </div>
+    </div>
+
+    <!-- PANEL PRINCIPAL (Protegido por JWT) -->
+    <div id="panelAdmin" class="hidden flex-grow flex flex-col">
+        <!-- BARRA SUPERIOR DE ADMINISTRACIÓN -->
+        <div class="bg-teal-700 text-white px-8 py-3 flex justify-between items-center shadow-md">
+            <span class="font-bold flex items-center"><i class="fa-solid fa-user-tie mr-2"></i> Panel de
+                Administración</span>
+            <div class="flex items-center space-x-4">
+                <span class="text-sm bg-teal-800 px-3 py-1 rounded-full text-teal-200">Cajero: Holman Romero</span>
+                <button onclick="cerrarSesion()"
+                    class="bg-red-600 hover:bg-red-700 text-white text-xs font-bold px-3 py-1.5 rounded-lg transition shadow"><i
+                        class="fa-solid fa-power-off mr-1"></i> Salir</button>
+            </div>
+        </div>
+
+        <!-- CONTENEDOR PRINCIPAL -->
+        <div
+            class="max-w-6xl mx-auto p-6 mt-4 w-full bg-white rounded-xl shadow-md border border-slate-200 mb-8 flex-grow">
+
+            <!-- PESTAÑAS DE NAVEGACIÓN -->
+            <div class="flex space-x-6 border-b border-slate-200 mb-6 overflow-x-auto">
+                <button id="btnTabCaja" onclick="switchTabAdmin('caja')"
+                    class="text-teal-700 font-bold border-b-4 border-teal-700 pb-2 px-2 transition flex items-center whitespace-nowrap focus:outline-none">
+                    <i class="fa-solid fa-cash-register mr-2"></i> Punto de Venta
+                </button>
+                <button id="btnTabInventario" onclick="switchTabAdmin('inventario')"
+                    class="text-slate-400 hover:text-teal-600 font-bold border-b-4 border-transparent pb-2 px-2 transition flex items-center whitespace-nowrap focus:outline-none">
+                    <i class="fa-solid fa-boxes-stacked mr-2"></i> Ingresar Producto Nuevo
+                </button>
+                <button id="btnTabReportes" onclick="switchTabAdmin('reportes')"
+                    class="text-slate-400 hover:text-teal-600 font-bold border-b-4 border-transparent pb-2 px-2 transition flex items-center whitespace-nowrap focus:outline-none">
+                    <i class="fa-solid fa-chart-line mr-2"></i> Reportes y Ganancias
+                </button>
+            </div>
+
+            <!-- 1. PESTAÑA: PUNTO DE VENTA (CAJA) -->
+            <div id="tab-caja" class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                <div>
+                    <h2 class="font-bold text-slate-800 mb-3"><i class="fa-solid fa-barcode text-teal-600 mr-2"></i>
+                        Escáner de Venta</h2>
+                    <div class="flex space-x-2 mb-4">
+                        <input type="text" id="codigoBarras" placeholder="Ej: 850001"
+                            class="flex-1 border border-slate-300 rounded-lg px-4 py-2 focus:ring-2 focus:ring-teal-500 focus:outline-none">
+                        <button onclick="buscarProductoPOS()"
+                            class="bg-teal-600 hover:bg-teal-700 text-white font-bold px-4 rounded-lg transition">Buscar</button>
+                    </div>
+
+                    <div id="cardProducto" class="hidden bg-slate-50 border border-slate-200 p-4 rounded-lg mb-4">
+                        <h3 id="lblNombre" class="text-lg font-bold text-slate-800">---</h3>
+                        <p id="lblDetalles" class="text-xs text-slate-500 font-mono">---</p>
+                        <span id="lblPrecio" class="text-2xl font-extrabold text-teal-700 block mt-2">$0.00</span>
+                        <div id="alertaReceta"
+                            class="hidden mt-2 p-2 bg-amber-50 text-amber-800 text-xs font-bold rounded border border-amber-300">
+                            ⚠️ Requiere receta médica
+                        </div>
+                    </div>
+
+                    <div id="seccionVenta" class="hidden space-y-4">
+                        <div class="grid grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-xs font-bold text-slate-600 mb-1">Cantidad:</label>
+                                <input type="number" id="txtCantidad" value="1" min="1"
+                                    class="w-full border border-slate-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-teal-500 focus:outline-none">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-600 mb-1">N° Colegiado:</label>
+                                <input type="text" id="txtColegiado"
+                                    class="w-full border border-slate-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-teal-500 focus:outline-none">
+                            </div>
+                        </div>
+                        <button onclick="agregarAlCarrito()"
+                            class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-2 rounded-lg transition shadow">
+                            <i class="fa-solid fa-cart-plus mr-2"></i> Agregar al Carrito
+                        </button>
+                    </div>
+
+                    <div class="mt-6 border-t border-slate-200 pt-4">
+                        <h3 class="font-bold text-slate-700 mb-2"><i
+                                class="fa-solid fa-cart-shopping text-teal-600 mr-2"></i>Carrito Actual</h3>
+                        <ul id="listaCarrito"
+                            class="text-sm space-y-2 mb-4 bg-white p-3 rounded-lg border border-slate-200 shadow-inner min-h-[60px] max-h-48 overflow-y-auto">
+                            <li class="text-slate-400 italic text-center py-2">El carrito está vacío.</li>
+                        </ul>
+                        <div
+                            class="flex justify-between items-center font-black text-lg mb-4 bg-slate-100 p-3 rounded-lg">
+                            <span class="text-slate-700">Total a Pagar:</span>
+                            <span id="lblTotalCarrito" class="text-teal-700">$0.00</span>
+                        </div>
+                        <button onclick="cobrarCarritoCompleto()"
+                            class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-3 rounded-lg shadow-lg transition transform hover:scale-[1.01]">
+                            <i class="fa-solid fa-money-bill-wave mr-2"></i> COBRAR TODO (FEFO)
+                        </button>
+                    </div>
+                </div>
+
+                <div class="bg-slate-50 border border-slate-200 rounded-lg p-5">
+                    <h2 class="font-bold text-slate-800 mb-3 border-b pb-2"><i
+                            class="fa-solid fa-receipt text-teal-600 mr-2"></i> Ticket de Venta</h2>
+                    <div id="ticketContenido" class="font-mono text-sm text-slate-600 text-center py-20">
+                        Esperando venta...
+                    </div>
+                </div>
+            </div>
+
+            <!-- 2. PESTAÑA: INVENTARIO -->
+            <div id="tab-inventario" class="hidden">
+                <div class="bg-blue-50 border border-blue-200 p-4 rounded-lg mb-6">
+                    <h3 class="font-bold text-blue-900 mb-1"><i class="fa-solid fa-circle-info mr-2"></i> Registro Local
+                    </h3>
+                    <p class="text-sm text-blue-800">Los productos registrados aquí se guardarán directamente en la base
+                        de datos MySQL mediante token seguro.</p>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div class="space-y-4 border-r border-slate-200 pr-6">
+                        <h4 class="font-bold text-slate-700 border-b pb-2">1. Datos del Medicamento</h4>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-600 mb-1">Código de Barras *</label>
+                            <input type="text" id="inv_codigo" placeholder="Ej: 950001"
+                                class="w-full border border-slate-300 rounded px-3 py-2">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-600 mb-1">Nombre Completo *</label>
+                            <input type="text" id="inv_nombre" placeholder="Ej: Paracetamol 500mg"
+                                class="w-full border border-slate-300 rounded px-3 py-2">
+                        </div>
+                        <div class="grid grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-xs font-bold text-slate-600 mb-1">Precio de Venta ($) *</label>
+                                <input type="number" id="inv_precio" step="0.01" placeholder="0.00"
+                                    class="w-full border border-slate-300 rounded px-3 py-2">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-600 mb-1">¿Requiere Receta? *</label>
+                                <select id="inv_receta"
+                                    class="w-full border border-slate-300 rounded px-3 py-2 bg-white">
+                                    <option value="1">No (Venta Libre)</option>
+                                    <option value="0">Sí (Controlado)</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="grid grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-xs font-bold text-slate-600 mb-1">Categoría</label>
+                                <input type="text" id="inv_categoria" placeholder="Ej: Analgésicos"
+                                    class="w-full border border-slate-300 rounded px-3 py-2">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-600 mb-1">Laboratorio</label>
+                                <input type="text" id="inv_laboratorio" placeholder="Ej: Bayer"
+                                    class="w-full border border-slate-300 rounded px-3 py-2">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="space-y-4 pl-2">
+                        <h4 class="font-bold text-slate-700 border-b pb-2">2. Inventario y Lote Inicial</h4>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-600 mb-1">Código de Lote *</label>
+                            <input type="text" id="inv_lote" placeholder="Ej: L-PARA-01"
+                                class="w-full border border-slate-300 rounded px-3 py-2 uppercase">
+                        </div>
+                        <div class="grid grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-xs font-bold text-slate-600 mb-1">Cantidad Inicial *</label>
+                                <input type="number" id="inv_cantidad" value="10"
+                                    class="w-full border border-slate-300 rounded px-3 py-2">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-600 mb-1">Fecha de Vencimiento
+                                    *</label>
+                                <input type="date" id="inv_vencimiento"
+                                    class="w-full border border-slate-300 rounded px-3 py-2">
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-600 mb-1">URL de la Imagen
+                                (Opcional)</label>
+                            <input type="text" id="inv_imagen" placeholder="https://..."
+                                class="w-full border border-slate-300 rounded px-3 py-2">
+                        </div>
+                        <div class="pt-4">
+                            <button onclick="guardarProductoLocal()"
+                                class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 rounded-lg shadow transition">
+                                <i class="fa-solid fa-cloud-arrow-up mr-2"></i> Guardar en Base de Datos
+                            </button>
+                            <p id="msjGuardar" class="text-center text-sm font-bold mt-3 hidden"></p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 3. PESTAÑA: REPORTES Y GANANCIAS -->
+            <div id="tab-reportes" class="hidden">
+                <div
+                    class="bg-indigo-50 border border-indigo-200 p-5 rounded-lg mb-6 flex justify-between items-center shadow-sm">
+                    <div>
+                        <h3 class="font-bold text-indigo-900 text-lg mb-1"><i class="fa-solid fa-sack-dollar mr-2"></i>
+                            Ingresos Totales (Brutos)</h3>
+                        <p class="text-sm text-indigo-800">Suma total de dinero ingresado por todas las ventas en MySQL
+                            (Protegido por JWT).</p>
+                    </div>
+                    <div class="text-4xl font-black text-indigo-700" id="lblTotalGanancias">$0.00</div>
+                </div>
+                <div class="bg-white border border-slate-200 rounded-lg overflow-hidden shadow-sm">
+                    <table class="w-full text-sm text-left text-slate-500">
+                        <thead class="text-xs text-slate-700 uppercase bg-slate-50 border-b">
+                            <tr>
+                                <th class="px-6 py-3">ID Venta</th>
+                                <th class="px-6 py-3">Producto Principal</th>
+                                <th class="px-6 py-3 text-center">Cant.</th>
+                                <th class="px-6 py-3 text-right">Total Pagado</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tablaReporteVentas">
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- FOOTER -->
+    <footer class="bg-slate-800 text-slate-400 py-6 text-center text-xs border-t border-slate-700">
+        <p>&copy; 2026 Farmacias San Benito. Panel Administrativo Seguro (JWT). Todos los derechos reservados.</p>
+    </footer>
+
+    <!-- SCRIPT DE CONTROL Y CONSUMO CON TOKEN -->
+    <script>
+        const API_URL = "http://127.0.0.1:8000/api";
+        let productoPOSActual = null;
+        let carritoPOS = [];
+
+        window.onload = () => {
+            if (localStorage.getItem("jwt_token")) {
+                document.getElementById("pantallaLogin").classList.add("hidden");
+                document.getElementById("panelAdmin").classList.remove("hidden");
+            }
+        };
+
+        async function iniciarSesion() {
+            const usr = document.getElementById("usuario").value.trim();
+            const pwd = document.getElementById("password").value.trim();
+            const errEl = document.getElementById("errorLogin");
+
+            try {
+                const res = await fetch(`${API_URL}/login`, {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ usuario: usr, password: pwd })
+                });
+
+                const data = await res.json();
+                if (!res.ok) throw new Error(data.detail || "Error de autenticación");
+
+                localStorage.setItem("jwt_token", data.token);
+                document.getElementById("pantallaLogin").classList.add("hidden");
+                document.getElementById("panelAdmin").classList.remove("hidden");
+                errEl.classList.add("hidden");
+            } catch (e) {
+                errEl.classList.remove("hidden");
+            }
+        }
+
+        function cerrarSesion() {
+            localStorage.removeItem("jwt_token");
+            location.reload();
+        }
+
+        function switchTabAdmin(tabName) {
+            ['caja', 'inventario', 'reportes'].forEach(t => {
+                const btn = document.getElementById(t === 'caja' ? 'btnTabCaja' : t === 'inventario' ? 'btnTabInventario' : 'btnTabReportes');
+                const div = document.getElementById(`tab-${t}`);
+                if (t === tabName) {
+                    btn.className = "text-teal-700 font-bold border-b-4 border-teal-700 pb-2 px-2 transition flex items-center whitespace-nowrap focus:outline-none";
+                    div.classList.remove('hidden');
+                    if (tabName === 'reportes') cargarReportes();
+                } else {
+                    btn.className = "text-slate-400 hover:text-teal-600 font-bold border-b-4 border-transparent pb-2 px-2 transition flex items-center whitespace-nowrap focus:outline-none";
+                    div.classList.add('hidden');
+                }
+            });
+        }
+
+        // --- MÓDULO POS ---
+        async function buscarProductoPOS() {
+            const codigo = document.getElementById('codigoBarras').value.trim();
+            if (!codigo) return;
+            const token = localStorage.getItem("jwt_token");
+
+            try {
+                const res = await fetch(`${API_URL}/medicamentos/buscar/${codigo}`, {
+                    headers: { "Authorization": `Bearer ${token}` }
+                });
+                if (!res.ok) throw new Error("Producto no encontrado o sesión expirada");
+                productoPOSActual = await res.json();
+
+                document.getElementById('cardProducto').classList.remove('hidden');
+                document.getElementById('lblNombre').textContent = productoPOSActual.nombre;
+                document.getElementById('lblPrecio').textContent = `$${productoPOSActual.precio.toFixed(2)}`;
+                document.getElementById('seccionVenta').classList.remove('hidden');
+
+                const reqReceta = productoPOSActual.requiere_receta === 0;
+                document.getElementById('alertaReceta').classList.toggle('hidden', !reqReceta);
+                document.getElementById('txtColegiado').disabled = !reqReceta;
+                document.getElementById('txtCantidad').value = 1;
+            } catch (err) { alert(err.message); }
+        }
+
+        function agregarAlCarrito() {
+            if (!productoPOSActual) return;
+            const cant = parseInt(document.getElementById('txtCantidad').value);
+            const col = document.getElementById('txtColegiado').value;
+            const subtotal = productoPOSActual.precio * cant;
+
+            carritoPOS.push({
+                id_medicamento: productoPOSActual.id,
+                nombre: productoPOSActual.nombre,
+                cantidad: cant,
+                colegiado: col,
+                subtotal: subtotal
+            });
+
+            actualizarUI_Carrito();
+            document.getElementById('cardProducto').classList.add('hidden');
+            document.getElementById('seccionVenta').classList.add('hidden');
+            document.getElementById('codigoBarras').value = '';
+            document.getElementById('codigoBarras').focus();
+        }
+
+        function actualizarUI_Carrito() {
+            const lista = document.getElementById('listaCarrito');
+            let html = '';
+            let total = 0;
+
+            if (carritoPOS.length === 0) {
+                lista.innerHTML = '<li class="text-slate-400 italic text-center py-2">El carrito está vacío.</li>';
+                document.getElementById('lblTotalCarrito').innerText = "$0.00";
+                return;
+            }
+
+            carritoPOS.forEach((item) => {
+                total += item.subtotal;
+                html += `<li class="flex justify-between border-b border-slate-100 pb-1">
+                            <span class="font-semibold text-slate-700">${item.cantidad}x ${item.nombre}</span>
+                            <span class="font-bold text-teal-700">$${item.subtotal.toFixed(2)}</span>
+                         </li>`;
+            });
+
+            lista.innerHTML = html;
+            document.getElementById('lblTotalCarrito').innerText = `$${total.toFixed(2)}`;
+        }
+
+        async function cobrarCarritoCompleto() {
+            if (carritoPOS.length === 0) return alert("El carrito está vacío.");
+
+            let ticketHTML = `
+                <div class="text-center mb-4 border-b border-dashed border-slate-400 pb-4">
+                    <p class="font-black text-xl text-slate-800">FARMACIAS SAN BENITO</p>
+                    <p class="text-xs">Ticket de Compra Electrónico</p>
+                </div>
+                <div class="text-left space-y-2 mb-4 border-b border-dashed border-slate-400 pb-4">
+            `;
+            let exito = 0;
+            document.getElementById('ticketContenido').innerHTML = `<p class="text-teal-600 font-bold py-10"><i class="fa-solid fa-spinner fa-spin mr-2"></i>Registrando ventas en MySQL...</p>`;
+
+            for (const item of carritoPOS) {
+                try {
+                    const res = await fetch(`${API_URL}/ventas/procesar`, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({
+                            id_medicamento: item.id_medicamento,
+                            cantidad: item.cantidad,
+                            num_colegiado_medico: item.colegiado
+                        })
+                    });
+                    const data = await res.json();
+                    if (!res.ok) throw new Error(data.detail);
+
+                    ticketHTML += `<div class="flex justify-between text-xs sm:text-sm"><span>${item.cantidad}x ${item.nombre}</span><span>$${item.subtotal.toFixed(2)}</span></div>`;
+                    exito++;
+                } catch (err) {
+                    alert(`Error al cobrar ${item.nombre}: ${err.message}`);
+                }
+            }
+
+            if (exito > 0) {
+                ticketHTML += `
+                    </div>
+                    <div class="flex justify-between font-black text-lg text-slate-800">
+                        <span>TOTAL PAGADO:</span>
+                        <span>${document.getElementById('lblTotalCarrito').innerText}</span>
+                    </div>
+                    <p class="mt-6 text-xs text-center text-slate-500">¡Gracias por su compra!<br>Cajero: Holman Romero</p>
+                `;
+                document.getElementById('ticketContenido').innerHTML = ticketHTML;
+                carritoPOS = [];
+                actualizarUI_Carrito();
+            } else {
+                document.getElementById('ticketContenido').innerHTML = `<p class="text-red-500 font-bold text-center py-10">La venta falló.</p>`;
+            }
+        }
+
+        // --- MÓDULO INVENTARIO ---
+        async function guardarProductoLocal() {
+            const msj = document.getElementById('msjGuardar');
+            const token = localStorage.getItem("jwt_token");
+            msj.classList.remove('hidden', 'text-green-600', 'text-red-600');
+
+            const datos = {
+                codigo_barras: document.getElementById('inv_codigo').value.trim(),
+                nombre: document.getElementById('inv_nombre').value.trim(),
+                precio: parseFloat(document.getElementById('inv_precio').value),
+                requiere_receta: parseInt(document.getElementById('inv_receta').value),
+                categoria: document.getElementById('inv_categoria').value.trim(),
+                laboratorio: document.getElementById('inv_laboratorio').value.trim(),
+                imagen_url: document.getElementById('inv_imagen').value.trim() || `https://placehold.co/300x200/ffffff/00b4d8?text=${document.getElementById('inv_nombre').value.trim().split(' ')[0]}`,
+                lote: document.getElementById('inv_lote').value.trim(),
+                cantidad: parseInt(document.getElementById('inv_cantidad').value),
+                fecha_vencimiento: document.getElementById('inv_vencimiento').value
+            };
+
+            if (!datos.codigo_barras || !datos.nombre || isNaN(datos.precio) || !datos.lote || !datos.fecha_vencimiento) {
+                msj.textContent = "❌ Llena todos los campos obligatorios (*).";
+                msj.classList.add('text-red-600', 'block');
+                return;
+            }
+
+            msj.textContent = "⏳ Guardando en base de datos...";
+            msj.classList.add('text-blue-600', 'block');
+
+            try {
+                const res = await fetch(`${API_URL}/medicamentos/crear`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${token}`
+                    },
+                    body: JSON.stringify(datos)
+                });
+
+                const data = await res.json();
+                if (!res.ok) throw new Error(data.detail || "Error guardando");
+
+                msj.textContent = "✅ ¡Producto guardado exitosamente en MySQL!";
+                msj.classList.replace('text-blue-600', 'text-green-600');
+                document.querySelectorAll('#tab-inventario input').forEach(input => input.value = '');
+            } catch (err) {
+                msj.textContent = `❌ Error: ${err.message}`;
+                msj.classList.replace('text-blue-600', 'text-red-600');
+            }
+        }
+
+        // --- MÓDULO REPORTES ---
+        async function cargarReportes() {
+            const token = localStorage.getItem("jwt_token");
+            document.getElementById('tablaReporteVentas').innerHTML = '<tr><td colspan="4" class="text-center py-4 text-slate-400"><i class="fa-solid fa-spinner fa-spin mr-2"></i> Calculando ganancias...</td></tr>';
+            try {
+                const res = await fetch(`${API_URL}/ventas/reporte`, {
+                    headers: { "Authorization": `Bearer ${token}` }
+                });
+                const data = await res.json();
+                if (!res.ok) throw new Error(data.detail || "Acceso denegado");
+
+                document.getElementById('lblTotalGanancias').innerText = `$${data.total_ingresos.toFixed(2)}`;
+                let html = '';
+                if (data.ventas.length === 0) html = '<tr><td colspan="4" class="text-center py-4">No hay ventas registradas.</td></tr>';
+
+                data.ventas.forEach(v => {
+                    html += `<tr class="bg-white border-b hover:bg-slate-50 transition">
+                                <td class="px-6 py-4 font-bold text-slate-800">#${v.id}</td>
+                                <td class="px-6 py-4">${v.producto}</td>
+                                <td class="px-6 py-4 text-center font-bold">${v.cantidad}</td>
+                                <td class="px-6 py-4 text-right text-emerald-600 font-bold">$${v.total.toFixed(2)}</td>
+                             </tr>`;
+                });
+                document.getElementById('tablaReporteVentas').innerHTML = html;
+            } catch (error) {
+                document.getElementById('tablaReporteVentas').innerHTML = `<tr><td colspan="4" class="text-center py-4 text-red-500 font-bold">Error: ${error.message}</td></tr>`;
+            }
+        }
+    </script>
+</body>
+
+</html>
